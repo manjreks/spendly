@@ -23,7 +23,7 @@
 
     <div class="home-hero-actions">
         <a href="{{ url_for('register') }}" class="home-hero-btn">Create free account</a>
-        <a href="#how-it-works" class="home-hero-btn">See how it works</a>
+        <button type="button" class="home-hero-btn" id="video-open" aria-haspopup="dialog">See how it works</button>
     </div>
 
     <div class="home-preview">
@@ -70,9 +70,17 @@
             </div>
         </div>
     </div>
-
-    <div id="how-it-works" class="home-hero-anchor"></div>
 </section>
+
+<dialog class="video-modal" id="video-modal" aria-labelledby="video-modal-title">
+    <div class="video-modal-header">
+        <h2 class="video-modal-title" id="video-modal-title">How Spendly works</h2>
+        <button type="button" class="video-modal-close" id="video-close" aria-label="Close video">&times;</button>
+    </div>
+    <!-- Placeholder video: replace the ID at the end of data-video-url -->
+    <div class="video-modal-frame" id="video-frame"
+         data-video-url="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ"></div>
+</dialog>
 
 <section class="features">
     <div class="features-inner">
@@ -102,4 +110,39 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    const modal = document.getElementById('video-modal');
+    const frame = document.getElementById('video-frame');
+
+    document.getElementById('video-open').addEventListener('click', function () {
+        const player = document.createElement('iframe');
+        player.title = 'How Spendly works';
+        player.allow = 'encrypted-media; picture-in-picture; fullscreen';
+        player.allowFullscreen = true;
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        player.src = frame.dataset.videoUrl;
+        frame.replaceChildren(player);
+        modal.showModal();
+    });
+
+    document.getElementById('video-close').addEventListener('click', function () {
+        modal.close();
+    });
+
+    // A click on the backdrop targets the dialog itself, not its contents
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) modal.close();
+    });
+
+    // Fires for the close button, outside clicks and the Esc key.
+    // Removing the iframe stops playback.
+    modal.addEventListener('close', function () {
+        frame.replaceChildren();
+    });
+})();
+</script>
 {% endblock %}

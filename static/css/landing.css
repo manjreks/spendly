@@ -86,10 +86,13 @@
     min-height: calc(66 * var(--u));
     padding: 0 calc(40 * var(--u));
     background: var(--hero-dark);
+    border: none;
     border-radius: calc(16 * var(--u));
     color: #ffffff;
+    font-family: var(--font-body);
     font-size: calc(24 * var(--u));
     font-weight: 600;
+    cursor: pointer;
     transition: background 0.2s;
 }
 
@@ -199,11 +202,62 @@
 .home-bar-travel { width: 48%; background: #4f86d6; }
 .home-bar-bills  { width: 38%; background: #8277d4; }
 
-/* Scroll target for "See how it works", clear of the sticky navbar */
-.home-hero-anchor {
-    position: relative;
-    top: calc(80 * var(--u));
-    scroll-margin-top: 60px;
+/* Video modal */
+
+.video-modal {
+    /* Width also respects screen height, so the 16:9 video always fits */
+    width: min(800px, 92vw, calc((100vh - 8rem) * 16 / 9));
+    margin: auto; /* restores centring removed by the global reset */
+    background: var(--paper-card);
+    border: none;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.video-modal::backdrop { background: rgba(15, 15, 15, 0.7); }
+
+.video-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem 0.75rem 1.25rem;
+}
+
+.video-modal-title {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.video-modal-close {
+    width: 2.25rem;
+    height: 2.25rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--ink-muted);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.video-modal-close:hover {
+    background: var(--paper-warm);
+    color: var(--ink);
+}
+
+.video-modal-frame {
+    aspect-ratio: 16 / 9;
+    background: #000000;
+}
+
+.video-modal-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
 }
 
 /* Responsive */
