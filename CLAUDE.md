@@ -33,8 +33,9 @@ Spendly is a server-rendered Flask expense tracker using Jinja templates, plain 
 The project is a teaching scaffold that students fill in one numbered step at a time, so much of it is deliberately unimplemented. Implement a step only when asked. Step specs live in `.claude/specs/`.
 
 - Step 1 (database setup) is implemented; see Data layer above.
+- Step 2 (registration) is implemented: `POST /register` validates the form in `app.py` and inserts through `create_user()` in `database/db.py`. Emails are stored lowercased, so login must lowercase the address it looks up.
 - `/logout`, `/profile` and `/expenses/...` are placeholder routes returning a "coming in Step N" string.
-- `login.html` and `register.html` POST to `/login` and `/register` and render an `error` variable, but those routes accept only GET, so submitting either form currently returns 405.
+- `login.html` POSTs to `/login` and renders an `error` variable, but that route accepts only GET, so submitting the form currently returns 405.
 
 ### Templates and styling
 
