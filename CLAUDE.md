@@ -7,22 +7,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```powershell
 .venv\Scripts\Activate.ps1          # Git Bash: source .venv/Scripts/activate
 pip install -r requirements.txt
-python app.py                       # dev server with debug on, http://localhost:5001
+python app.py                       # dev server with debug on, http://localhost:5001; creates and seeds the database
 python -m pytest                    # all tests
 python -m pytest tests/test_auth.py::test_name   # single test (example path)
 ```
 
-There are no tests, `conftest.py`, linter or build step yet. `pytest` and `pytest-flask` are installed from `requirements.txt`; `pytest-flask` needs an `app` fixture, which has to be written along with the first tests. Use `python -m pytest` rather than bare `pytest` so the project root is on `sys.path` and `app` is importable.
+There are no tests, `conftest.py`, linter or build step yet. `pytest` and `pytest-flask` are installed from `requirements.txt`; `pytest-flask` needs an `app` fixture, which has to be written along with the first tests. That fixture must point `database.db.DB_PATH` at a temporary file before `app` is imported, because the import initializes and seeds the database. Use `python -m pytest` rather than bare `pytest` so the project root is on `sys.path` and `app` is importable.
 
 ## Architecture
 
-Spendly is a server-rendered Flask expense tracker using Jinja templates, plain CSS and vanilla JS, with SQLite as the intended database. All routes live in `app.py`; there are no blueprints or app factory.
+Spendly is a server-rendered Flask expense tracker using Jinja templates, plain CSS and vanilla JS, with a SQLite database. All routes live in `app.py`; there are no blueprints or app factory.
+
+### Data layer
+
+- `database/db.py` uses the standard library `sqlite3` with no ORM. The database file is `expense_tracker.db` in the project root (gitignored), set by the `DB_PATH` constant.
+- `get_db()` returns a new connection with `sqlite3.Row` rows and foreign keys enabled. The caller closes it: `with conn:` only commits or rolls back.
+- `init_db()` creates the `users` and `expenses` tables if missing. It does not alter existing tables, so after a schema change delete the database file or migrate it.
+- `seed_db()` does nothing if any user exists; otherwise it adds `demo@spendly.com` (password `demo123`) and 8 expenses dated in the current month.
+- `app.py` calls `init_db()` and `seed_db()` inside `app.app_context()` at import time.
+- Use `?` placeholders for values in SQL, never string formatting.
+- Expense categories are Food, Transport, Bills, Health, Entertainment, Shopping and Other; dates are `YYYY-MM-DD` text. The database enforces neither, so code that writes expenses has to validate them.
 
 ### Step-by-step scaffold
 
-The project is a teaching scaffold that students fill in one numbered step at a time, so much of it is deliberately unimplemented. Implement a step only when asked.
+The project is a teaching scaffold that students fill in one numbered step at a time, so much of it is deliberately unimplemented. Implement a step only when asked. Step specs live in `.claude/specs/`.
 
-- `database/db.py` is only a comment describing Step 1: `get_db()` (SQLite connection with `row_factory` and foreign keys enabled), `init_db()` (`CREATE TABLE IF NOT EXISTS`) and `seed_db()` (development sample data). `expense_tracker.db` is the gitignored database filename.
+- Step 1 (database setup) is implemented; see Data layer above.
 - `/logout`, `/profile` and `/expenses/...` are placeholder routes returning a "coming in Step N" string.
 - `login.html` and `register.html` POST to `/login` and `/register` and render an `error` variable, but those routes accept only GET, so submitting either form currently returns 405.
 
