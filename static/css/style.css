@@ -95,6 +95,7 @@ a { color: inherit; text-decoration: none; }
 .nav-links {
     display: flex;
     align-items: center;
+    min-width: 0;
     gap: 1.5rem;
     font-size: 0.9rem;
     font-weight: 500;
@@ -108,6 +109,7 @@ a { color: inherit; text-decoration: none; }
     color: var(--paper) !important;
     padding: 0.45rem 1.1rem;
     border-radius: var(--radius-sm);
+    white-space: nowrap;
     transition: background 0.2s !important;
 }
 
@@ -118,7 +120,6 @@ a { color: inherit; text-decoration: none; }
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ink-muted);
 }
 
 /* ------------------------------------------------------------------ */
@@ -574,7 +575,8 @@ a { color: inherit; text-decoration: none; }
 }
 
 @media (max-width: 600px) {
-    .nav-links a:not(.nav-cta) { display: none; }
-    .nav-user { display: none; }
+    .nav-links { gap: 0.75rem; }
+    .nav-links a:not(.nav-cta):not(.nav-user) { display: none; }
+    .nav-user { max-width: 8rem; }
     .hero { padding: 3rem 1rem 2rem; }
 }
