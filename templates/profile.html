@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% macro rupees(amount) %}₹{{ "{:,.2f}".format(amount) }}{% endmacro %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <section class="profile-card profile-header">
+        <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+        <div class="profile-identity">
+            <h1 class="profile-name">{{ user.name }}</h1>
+            <p class="profile-meta">
+                <i data-lucide="mail" class="profile-icon" aria-hidden="true"></i>
+                <span>{{ user.email }}</span>
+            </p>
+            <p class="profile-meta">
+                <i data-lucide="calendar" class="profile-icon" aria-hidden="true"></i>
+                <span>Member since {{ user.member_since }}</span>
+            </p>
+        </div>
+    </section>
+
+    <section class="profile-stats" aria-label="Spending summary">
+        <div class="profile-card profile-stat">
+            <h2 class="profile-stat-label">
+                <i data-lucide="wallet" class="profile-icon" aria-hidden="true"></i>
+                <span>Total spent</span>
+            </h2>
+            <p class="profile-stat-value">{{ rupees(summary.total_spent) }}</p>
+        </div>
+        <div class="profile-card profile-stat">
+            <h2 class="profile-stat-label">
+                <i data-lucide="receipt" class="profile-icon" aria-hidden="true"></i>
+                <span>Transactions</span>
+            </h2>
+            <p class="profile-stat-value">{{ summary.transaction_count }}</p>
+        </div>
+        <div class="profile-card profile-stat">
+            <h2 class="profile-stat-label">
+                <i data-lucide="tag" class="profile-icon" aria-hidden="true"></i>
+                <span>Top category</span>
+            </h2>
+            <p class="profile-stat-value">{{ summary.top_category }}</p>
+        </div>
+    </section>
+
+    <div class="profile-columns">
+
+        <section class="profile-card">
+            <h2 class="profile-section-title" id="profile-transactions-title">
+                <i data-lucide="list" class="profile-icon" aria-hidden="true"></i>
+                <span>Recent transactions</span>
+            </h2>
+            <!-- Focusable so the table can be scrolled with the keyboard on narrow screens -->
+            <div class="profile-table-scroll" role="region" aria-labelledby="profile-transactions-title" tabindex="0">
+                <table class="profile-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="profile-amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in transactions %}
+                        <tr>
+                            <td class="profile-date">{{ transaction.date }}</td>
+                            <td>{{ transaction.description }}</td>
+                            <td><span class="profile-badge">{{ transaction.category }}</span></td>
+                            <td class="profile-amount">{{ rupees(transaction.amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="profile-card">
+            <h2 class="profile-section-title">
+                <i data-lucide="chart-pie" class="profile-icon" aria-hidden="true"></i>
+                <span>Spending by category</span>
+            </h2>
+            <ul class="profile-categories">
+                {% for category in categories %}
+                <li>
+                    <div class="profile-category-row">
+                        <span class="profile-category-name">{{ category.name }}</span>
+                        <span class="profile-category-amount">{{ rupees(category.amount) }}</span>
+                    </div>
+                    <div class="profile-bar-track" aria-hidden="true">
+                        <div class="profile-bar" style="width: {{ category.percent }}%"></div>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/lucide@1.84.0/dist/umd/lucide.min.js"
+        integrity="sha384-6NAjx1VWrMhUhA82BDBOEYSSoXeo3mEmdrb2DRLz1ZDbqxH0zDd1rdsrBWQ60Xme"
+        crossorigin="anonymous"></script>
+<script>
+    // Icons are decorative; skip them if the CDN is unreachable
+    if (window.lucide) lucide.createIcons();
+</script>
+{% endblock %}

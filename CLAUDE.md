@@ -34,8 +34,9 @@ The project is a teaching scaffold that students fill in one numbered step at a 
 
 - Step 1 (database setup) is implemented; see Data layer above.
 - Step 2 (registration) is implemented: `POST /register` validates the form in `app.py` and inserts through `create_user()` in `database/db.py`. Emails are stored lowercased, so login must lowercase the address it looks up.
-- Step 3 (login and logout) is implemented: a signed-in request has `session["user_id"]` and `session["user_name"]`, and `/login` and `/register` redirect it to `/`. `app.secret_key` comes from the `SECRET_KEY` environment variable; without it a random key is generated, so every restart signs users out.
-- `/profile` and `/expenses/...` are placeholder routes returning a "coming in Step N" string.
+- Step 3 (login and logout) is implemented: a signed-in request has `session["user_id"]` and `session["user_name"]`, and a successful sign-in, `/login` and `/register` redirect it to `/profile`. `app.secret_key` comes from the `SECRET_KEY` environment variable; without it a random key is generated, so every restart signs users out.
+- Step 4 (profile page design) is implemented: `/profile` requires sign-in and renders the hardcoded `SAMPLE_PROFILE` dict in `app.py`, so every user sees the same demo figures; nothing is read from the database yet. Its styles are in `static/css/profile.css` (`profile-` prefix), and `profile.html` loads Lucide icons from unpkg, pinned to a version with an integrity hash.
+- `/expenses/...` are placeholder routes returning a "coming in Step N" string.
 
 ### Templates and styling
 

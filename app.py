@@ -16,6 +16,42 @@ with app.app_context():
     init_db()
     seed_db()
 
+# Hardcoded data for the profile page design. It is not read from the database.
+SAMPLE_PROFILE = {
+    "user": {
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "initials": "DU",
+        "member_since": "November 2026",
+    },
+    "summary": {
+        "total_spent": 5770.00,
+        "transaction_count": 8,
+        "top_category": "Shopping",
+    },
+    # Newest first
+    "transactions": [
+        {"date": "2026-11-27", "description": "Groceries", "category": "Food", "amount": 850.00},
+        {"date": "2026-11-23", "description": "Gift", "category": "Other", "amount": 300.00},
+        {"date": "2026-11-19", "description": "Clothes", "category": "Shopping", "amount": 1800.00},
+        {"date": "2026-11-15", "description": "Movie ticket", "category": "Entertainment", "amount": 400.00},
+        {"date": "2026-11-11", "description": "Pharmacy", "category": "Health", "amount": 600.00},
+        {"date": "2026-11-08", "description": "Electricity bill", "category": "Bills", "amount": 1450.00},
+        {"date": "2026-11-05", "description": "Metro recharge", "category": "Transport", "amount": 120.00},
+        {"date": "2026-11-02", "description": "Lunch", "category": "Food", "amount": 250.00},
+    ],
+    # Largest first; percent is the rounded share of total_spent
+    "categories": [
+        {"name": "Shopping", "amount": 1800.00, "percent": 31},
+        {"name": "Bills", "amount": 1450.00, "percent": 25},
+        {"name": "Food", "amount": 1100.00, "percent": 19},
+        {"name": "Health", "amount": 600.00, "percent": 10},
+        {"name": "Entertainment", "amount": 400.00, "percent": 7},
+        {"name": "Other", "amount": 300.00, "percent": 5},
+        {"name": "Transport", "amount": 120.00, "percent": 2},
+    ],
+}
+
 
 # ------------------------------------------------------------------ #
 # Routes                                                              #
@@ -41,7 +77,7 @@ def _registration_error(name, email, password):
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("register.html")
@@ -65,7 +101,7 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("user_id"):
-        return redirect(url_for("landing"))
+        return redirect(url_for("profile"))
 
     if request.method == "GET":
         return render_template("login.html")
@@ -84,13 +120,20 @@ def login():
     session.clear()
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("landing"))
+
+
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    return render_template("profile.html", **SAMPLE_PROFILE)
 
 
 @app.route("/terms")
@@ -106,11 +149,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
-
 
 @app.route("/expenses/add")
 def add_expense():
