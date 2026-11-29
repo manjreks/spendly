@@ -12,7 +12,7 @@ python -m pytest                    # all tests
 python -m pytest tests/test_auth.py::test_name   # single test (example path)
 ```
 
-There are no tests, `conftest.py`, linter or build step yet. `pytest` and `pytest-flask` are installed from `requirements.txt`; `pytest-flask` needs an `app` fixture, which has to be written along with the first tests. That fixture must point `database.db.DB_PATH` at a temporary file before `app` is imported, because the import initializes and seeds the database. Use `python -m pytest` rather than bare `pytest` so the project root is on `sys.path` and `app` is importable.
+Tests live in `tests/`; there is no linter or build step. The `app` fixture in `tests/conftest.py` (which `pytest-flask` builds `client` on) points `database.db.DB_PATH` at a temporary file before importing `app`, because the import initializes and seeds the database. Test modules must not import `app` at the top level. Use `python -m pytest` rather than bare `pytest` so the project root is on `sys.path` and `app` is importable.
 
 ## Architecture
 
@@ -25,6 +25,7 @@ Spendly is a server-rendered Flask expense tracker using Jinja templates, plain 
 - `init_db()` creates the `users` and `expenses` tables if missing. It does not alter existing tables, so after a schema change delete the database file or migrate it.
 - `seed_db()` does nothing if any user exists; otherwise it adds `demo@spendly.com` (password `demo123`) and 8 expenses dated in the current month.
 - `app.py` calls `init_db()` and `seed_db()` inside `app.app_context()` at import time.
+- `database/queries.py` holds the profile page's read queries (no Flask imports). Each function opens and closes its own connection and returns plain dicts.
 - Use `?` placeholders for values in SQL, never string formatting.
 - Expense categories are Food, Transport, Bills, Health, Entertainment, Shopping and Other; dates are `YYYY-MM-DD` text. The database enforces neither, so code that writes expenses has to validate them.
 
@@ -35,7 +36,8 @@ The project is a teaching scaffold that students fill in one numbered step at a 
 - Step 1 (database setup) is implemented; see Data layer above.
 - Step 2 (registration) is implemented: `POST /register` validates the form in `app.py` and inserts through `create_user()` in `database/db.py`. Emails are stored lowercased, so login must lowercase the address it looks up.
 - Step 3 (login and logout) is implemented: a signed-in request has `session["user_id"]` and `session["user_name"]`, and a successful sign-in, `/login` and `/register` redirect it to `/profile`. `app.secret_key` comes from the `SECRET_KEY` environment variable; without it a random key is generated, so every restart signs users out.
-- Step 4 (profile page design) is implemented: `/profile` requires sign-in and renders the hardcoded `SAMPLE_PROFILE` dict in `app.py`, so every user sees the same demo figures; nothing is read from the database yet. Its styles are in `static/css/profile.css` (`profile-` prefix), and `profile.html` loads Lucide icons from unpkg, pinned to a version with an integrity hash.
+- Step 4 (profile page design) is implemented: `/profile` requires sign-in. Its styles are in `static/css/profile.css` (`profile-` prefix), and `profile.html` loads Lucide icons from unpkg, pinned to a version with an integrity hash.
+- Step 5 (profile page backend) is implemented: `/profile` shows the signed-in user's own data through `database/queries.py`. The summary and category breakdown cover all expenses, the table shows the 10 newest, and category percentages are adjusted to sum to 100. A session whose user no longer exists is cleared and sent to `/login`.
 - `/expenses/...` are placeholder routes returning a "coming in Step N" string.
 
 ### Templates and styling

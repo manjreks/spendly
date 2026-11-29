@@ -5,6 +5,7 @@ import sqlite3
 from flask import Flask, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
+from database import queries
 from database.db import create_user, get_db, get_user_by_email, init_db, seed_db
 
 app = Flask(__name__)
@@ -16,41 +17,41 @@ with app.app_context():
     init_db()
     seed_db()
 
-# Hardcoded data for the profile page design. It is not read from the database.
-SAMPLE_PROFILE = {
-    "user": {
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "initials": "DU",
-        "member_since": "November 2026",
-    },
-    "summary": {
-        "total_spent": 5770.00,
-        "transaction_count": 8,
-        "top_category": "Shopping",
-    },
-    # Newest first
-    "transactions": [
-        {"date": "2026-11-27", "description": "Groceries", "category": "Food", "amount": 850.00},
-        {"date": "2026-11-23", "description": "Gift", "category": "Other", "amount": 300.00},
-        {"date": "2026-11-19", "description": "Clothes", "category": "Shopping", "amount": 1800.00},
-        {"date": "2026-11-15", "description": "Movie ticket", "category": "Entertainment", "amount": 400.00},
-        {"date": "2026-11-11", "description": "Pharmacy", "category": "Health", "amount": 600.00},
-        {"date": "2026-11-08", "description": "Electricity bill", "category": "Bills", "amount": 1450.00},
-        {"date": "2026-11-05", "description": "Metro recharge", "category": "Transport", "amount": 120.00},
-        {"date": "2026-11-02", "description": "Lunch", "category": "Food", "amount": 250.00},
-    ],
-    # Largest first; percent is the rounded share of total_spent
-    "categories": [
-        {"name": "Shopping", "amount": 1800.00, "percent": 31},
-        {"name": "Bills", "amount": 1450.00, "percent": 25},
-        {"name": "Food", "amount": 1100.00, "percent": 19},
-        {"name": "Health", "amount": 600.00, "percent": 10},
-        {"name": "Entertainment", "amount": 400.00, "percent": 7},
-        {"name": "Other", "amount": 300.00, "percent": 5},
-        {"name": "Transport", "amount": 120.00, "percent": 2},
-    ],
-}
+# ------------------------------------------------------------------ #
+# Profile page data                                                   #
+# ------------------------------------------------------------------ #
+
+def _initials(name):
+    """Return the first letters of the first and last words of a name, uppercased."""
+    words = name.split()
+    return "".join(word[0] for word in words[:1] + words[1:][-1:]).upper()
+
+
+# --- BEGIN transaction history (subagent 1) ------------------------- #
+
+def _transaction_history(user_id):
+    """Return the user's most recent transactions, newest first, for the profile table."""
+    return queries.get_recent_transactions(user_id)
+
+# --- END transaction history ---------------------------------------- #
+
+
+# --- BEGIN summary stats (subagent 2) ------------------------------- #
+
+def _summary_stats(user_id):
+    """Return the user's total spent, transaction count and top category."""
+    return queries.get_summary_stats(user_id)
+
+# --- END summary stats ---------------------------------------------- #
+
+
+# --- BEGIN category breakdown (subagent 3) -------------------------- #
+
+def _category_breakdown(user_id):
+    """Return the user's per-category spending for the profile page, largest first."""
+    return queries.get_category_breakdown(user_id)
+
+# --- END category breakdown ----------------------------------------- #
 
 
 # ------------------------------------------------------------------ #
@@ -131,9 +132,24 @@ def logout():
 
 @app.route("/profile")
 def profile():
-    if not session.get("user_id"):
+    user_id = session.get("user_id")
+    if not user_id:
         return redirect(url_for("login"))
-    return render_template("profile.html", **SAMPLE_PROFILE)
+
+    user = queries.get_user_by_id(user_id)
+    if user is None:
+        # Keeping the session would loop: /login sends signed-in users back here.
+        session.clear()
+        return redirect(url_for("login"))
+    user["initials"] = _initials(user["name"])
+
+    return render_template(
+        "profile.html",
+        user=user,
+        summary=_summary_stats(user_id),
+        transactions=_transaction_history(user_id),
+        categories=_category_breakdown(user_id),
+    )
 
 
 @app.route("/terms")
